@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Casa de Apuestas Oracle · Panel de Actividad</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar" aria-label="Navegación y filtros">
+    <div class="sidebar-top">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 18h18"></path>
+            <path d="M7 14v4"></path>
+            <path d="M12 9v9"></path>
+            <path d="M17 5v13"></path>
+            <path d="M5 10l5-3 4 2 5-5"></path>
+          </svg>
+        </span>
+        <div>
+          <strong class="brand-title">Oracle Betting</strong>
+          <span class="brand-sub">Analítica de usuarios</span>
+        </div>
+      </div>
+      <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="sidebarBody" aria-label="Abrir menú">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M4 7h16M4 12h16M4 17h16"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div class="sidebar-body" id="sidebarBody">
+      <nav class="nav" aria-label="Vistas del panel">
+        <a href="#resumen" class="nav-link active" data-view="resumen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="9" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="5" rx="1.5"></rect>
+            <rect x="14" y="12" width="7" height="9" rx="1.5"></rect>
+            <rect x="3" y="16" width="7" height="5" rx="1.5"></rect>
+          </svg>
+          <span>Resumen</span>
+        </a>
+        <a href="#apuestas" class="nav-link" data-view="apuestas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v20"></path>
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+          </svg>
+          <span>Apuestas y Riesgo</span>
+        </a>
+        <a href="#usuarios" class="nav-link" data-view="usuarios">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span>Usuarios y Saldos</span>
+        </a>
+        <a href="#finanzas" class="nav-link" data-view="finanzas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7h18"></path>
+            <path d="M3 12h18"></path>
+            <path d="M3 17h12"></path>
+            <path d="M18 15l3 3-3 3"></path>
+          </svg>
+          <span>Flujo Financiero</span>
+        </a>
+      </nav>
+
+      <section class="filters" aria-label="Filtros globales">
+        <div class="filters-head">
+          <span class="filters-title">Filtros</span>
+          <button type="button" class="btn-link" id="clearFilters">Limpiar</button>
+        </div>
+
+        <label class="field">
+          <span>Estado de apuesta</span>
+          <select id="filterEstado">
+            <option value="">Todos los estados</option>
+            <option value="GANADA">Ganada</option>
+            <option value="ACTIVA">Activa</option>
+            <option value="PERDIDA">Perdida</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Liga</span>
+          <select id="filterLiga">
+            <option value="">Todas las ligas</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Modalidad</span>
+          <select id="filterModalidad">
+            <option value="">Todas las modalidades</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Usuario activo</span>
+          <select id="filterUsuario">
+            <option value="">Todos los usuarios</option>
+          </select>
+        </label>
+      </section>
+
+      <div class="sidebar-foot">
+        <span>Fuente: 01_datos_iniciales.sql</span>
+        <span id="datasetSummary">200 usuarios · 131 apuestas · 148 movs</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 class="page-title" id="viewTitle">Resumen Operativo</h1>
+        <p class="page-sub" id="viewSubtitle">Actividad real de apuestas, usuarios y flujo de caja.</p>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn-outline" id="printBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          <span>Exportar PDF</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="active-chips" id="activeChips" aria-live="polite"></div>
+
+    <section class="kpi-grid" id="kpiGrid" aria-label="Indicadores principales"></section>
+
+    <!-- VISTA: RESUMEN -->
+    <section class="view-section" data-section="resumen">
+      <div class="chart-grid two-col">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Estado de apuestas</h2>
+              <small>Clic en un estado para filtrar</small>
+            </div>
+            <div class="segmented" id="resumenEstadoToggle">
+              <button type="button" data-mode="count" aria-pressed="true">Cantidad</button>
+              <button type="button" data-mode="amount" aria-pressed="false">Monto</button>
+            </div>
+          </div>
+          <div class="chart-body" id="chartResumenEstado"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Flujo financiero neto</h2>
+              <small>Entradas vs. salidas por tipo de transacción</small>
+            </div>
+          </div>
+          <div class="chart-body" id="chartResumenFlujo"></div>
+        </article>
+      </div>
+
+      <div class="chart-grid two-col">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Evolución mensual de apuestas</h2>
+              <small>Meses con registros en la base de datos</small>
+            </div>
+            <div class="segmented" id="resumenMesToggle">
+              <button type="button" data-mode="amount" aria-pressed="true">Monto</button>
+              <button type="button" data-mode="count" aria-pressed="false">Boletos</button>
+            </div>
+          </div>
+          <div class="chart-body" id="chartResumenMeses"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Volumen apostado por liga</h2>
+              <small>Clic en una liga para filtrar</small>
+            </div>
+          </div>
+          <div class="chart-body" id="chartResumenLigas"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- VISTA: APUESTAS Y RIESGO -->
+    <section class="view-section" data-section="apuestas" hidden>
+      <div class="chart-grid two-col">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Modalidades preferidas</h2>
+              <small id="modalidadHint">15 mercados con apuestas reales</small>
+            </div>
+            <div class="segmented" id="modalidadToggle">
+              <button type="button" data-mode="all" aria-pressed="true">Todas</button>
+              <button type="button" data-mode="alt" aria-pressed="false">Sin Resultado Final</button>
+            </div>
+          </div>
+          <div class="chart-body" id="chartModalidades"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Perfil de riesgo: Monto vs. Cuota</h2>
+              <small>Cada punto es una apuesta real coloreada por estado</small>
+            </div>
+          </div>
+          <div class="chart-body" id="chartScatter"></div>
+        </article>
+      </div>
+
+      <div class="chart-grid two-col">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Apuestas por liga</h2>
+              <small>Comparativa de boletos y monto acumulado</small>
+            </div>
+          </div>
+          <div class="chart-body" id="chartApuestasLigas"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Distribución por rango de cuota</h2>
+              <small>Frecuencia de apuestas según nivel de cuota</small>
+            </div>
+          </div>
+          <div class="chart-body" id="chartCuotas"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- VISTA: USUARIOS Y SALDOS -->
+    <section class="view-section" data-section="usuarios" hidden>
+      <div class="chart-grid two-col">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Activación de usuarios</h2>
+              <small>Registrados con actividad real vs. sin apuestas</small>
+            </div>
+          </div>
+          <div class="chart-body" id="chartActivacion"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Distribución de saldos</h2>
+              <small>Tramos de saldo actual en cuenta</small>
+            </div>
+            <div class="segmented" id="saldoToggle">
+              <button type="button" data-mode="all" aria-pressed="true">Todos</button>
+              <button type="button" data-mode="active" aria-pressed="false">Activos</button>
+              <button type="button" data-mode="inactive" aria-pressed="false">Sin apuestas</button>
+            </div>
+          </div>
+          <div class="chart-body" id="chartSaldos"></div>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2>Captación mensual de usuarios</h2>
+            <small>Nuevos registros entre enero 2024 y septiembre 2025</small>
+          </div>
+        </div>
+        <div class="chart-body" id="chartRegistros"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2>Ranking de apostadores</h2>
+            <small>Selecciona un usuario para ver su historial completo</small>
+          </div>
+          <div class="segmented" id="rankingToggle">
+            <button type="button" data-mode="10" aria-pressed="true">Top 10</button>
+            <button type="button" data-mode="20" aria-pressed="false">Todos (20)</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="rankingTable">
+            <thead>
+              <tr>
+                <th>Usuario</th>
+                <th class="num">Apuestas</th>
+                <th class="num">Ganadas</th>
+                <th class="num">Efectividad</th>
+                <th class="num">Apostado</th>
+                <th class="num">Saldo actual</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="rankingBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- VISTA: FLUJO FINANCIERO -->
+    <section class="view-section" data-section="finanzas" hidden>
+      <div class="chart-grid two-col">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Entradas vs. salidas por tipo</h2>
+              <small>Volumen acumulado por tipo de movimiento</small>
+            </div>
+          </div>
+          <div class="chart-body" id="chartFinanzasTipos"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Transacciones por mes</h2>
+              <small>Cantidad de movimientos registrados por periodo</small>
+            </div>
+          </div>
+          <div class="chart-body" id="chartFinanzasMeses"></div>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2>Detalle de transacciones</h2>
+            <small id="txCountLabel">Movimientos financieros filtrados</small>
+          </div>
+          <div class="segmented" id="txTypeFilter">
+            <button type="button" data-mode="ALL" aria-pressed="true">Todos</button>
+            <button type="button" data-mode="DEPOSITO" aria-pressed="false">Depósitos</button>
+            <button type="button" data-mode="RETIRO" aria-pressed="false">Retiros</button>
+            <button type="button" data-mode="GANANCIA" aria-pressed="false">Ganancias</button>
+            <button type="button" data-mode="APUESTA" aria-pressed="false">Apuestas</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Usuario</th>
+                <th>Tipo</th>
+                <th>Descripción</th>
+                <th class="num">Monto</th>
+              </tr>
+            </thead>
+            <tbody id="txBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+
+  <div class="modal-backdrop" id="userModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalUserName">
+      <div class="modal-head">
+        <div>
+          <h2 id="modalUserName">Detalle de usuario</h2>
+          <p id="modalUserMeta"></p>
+        </div>
+        <button type="button" class="icon-close" id="closeModal" aria-label="Cerrar ventana">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-kpis" id="modalKpis"></div>
+      <div class="modal-body">
+        <h3>Historial de apuestas</h3>
+        <div class="table-wrap">
+          <table class="data-table compact">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Partido / Liga</th>
+                <th>Predicción</th>
+                <th class="num">Cuota</th>
+                <th class="num">Monto</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="modalBetsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
